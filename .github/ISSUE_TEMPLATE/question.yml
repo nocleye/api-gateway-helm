@@ -1,0 +1,29 @@
+name: Question
+description: Ask how to do something with the Helm chart.
+title: "[Question]: "
+labels: ["question"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This repository is only for the **Helm chart**: installing, configuring and upgrading it on Kubernetes. Questions about the gateway itself go to [nocleye/api-gateway](https://github.com/nocleye/api-gateway/issues/new/choose).
+        Before asking, please check the [chart README](https://github.com/nocleye/api-gateway-helm/tree/main/charts/api-gateway-chart) — the answer may already be there.
+
+  - type: textarea
+    id: question
+    attributes:
+      label: Your question
+    validations:
+      required: true
+
+  - type: input
+    id: chart-version
+    attributes:
+      label: Chart version
+      placeholder: 0.1.0
+
+  - type: textarea
+    id: tried
+    attributes:
+      label: What have you tried?
+      description: Relevant values, commands or docs pages. Remove any secrets first.

@@ -1,0 +1,109 @@
+name: Bug report
+description: Something in the Helm chart does not work as expected.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a bug.
+        This repository is only for the **Helm chart**. If the gateway itself misbehaves (routing, auth, rate limits, config errors from `nocleye check`), please open the issue in [nocleye/api-gateway](https://github.com/nocleye/api-gateway/issues/new/choose).
+        **Security issues:** please do not open a public issue. Email contact@nocleye.com instead.
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before you submit
+      options:
+        - label: This is about the Helm chart (templates, values, the Kubernetes objects it creates), not about how the gateway behaves. Gateway issues go to [nocleye/api-gateway](https://github.com/nocleye/api-gateway/issues/new/choose).
+          required: true
+        - label: I searched the existing issues and this has not been reported yet.
+          required: true
+        - label: I removed secrets (tokens, keys, passwords, internal hostnames) from the values and logs below.
+          required: true
+
+  - type: input
+    id: chart-version
+    attributes:
+      label: Chart version
+      description: Output of `helm list -n <namespace>` (CHART column).
+      placeholder: 0.1.0
+    validations:
+      required: true
+
+  - type: input
+    id: kubernetes-version
+    attributes:
+      label: Kubernetes version and distribution
+      description: Server version from `kubectl version`, and where it runs.
+      placeholder: v1.33.2, EKS
+    validations:
+      required: true
+
+  - type: input
+    id: helm-version
+    attributes:
+      label: Helm version
+      description: Output of `helm version --short`.
+      placeholder: v3.19.0
+    validations:
+      required: true
+
+  - type: dropdown
+    id: install
+    attributes:
+      label: How do you install the chart?
+      options:
+        - helm install / helm upgrade
+        - Argo CD
+        - Flux
+        - helm template + kubectl apply
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: A clear description of the bug.
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect to happen?
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. helm install gw oci://registry-1.docker.io/nocleye/api-gateway-chart --version 0.1.0 -f values.yaml --set-file config.content=gateway.yaml
+        2. kubectl get pods -n gateway
+        3. See error
+    validations:
+      required: true
+
+  - type: textarea
+    id: values
+    attributes:
+      label: Relevant values
+      description: The values you set (`helm get values <release> -n <namespace>`), as small as possible. It is formatted as YAML automatically.
+      render: yaml
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Output and logs
+      description: Helm errors, `helm test` output, `kubectl describe` / `kubectl logs`. It is formatted as code automatically.
+      render: shell
+
+  - type: textarea
+    id: extra
+    attributes:
+      label: Anything else?
+      description: Ingress or service mesh in front, admission policies, links, related issues.

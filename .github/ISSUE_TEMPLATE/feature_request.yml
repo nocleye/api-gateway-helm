@@ -1,0 +1,66 @@
+name: Feature request
+description: Suggest a new feature or an improvement to the Helm chart.
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the suggestion.
+        This repository is only for the **Helm chart**. Ideas for the gateway itself (new config options, auth, rate limits, observability) go to [nocleye/api-gateway](https://github.com/nocleye/api-gateway/issues/new/choose).
+        During the beta we deliver in this order: **Security -> Ergonomics -> New Features -> Performance**.
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before you submit
+      options:
+        - label: This is about the Helm chart (templates, values, the Kubernetes objects it creates), not about a gateway feature.
+          required: true
+        - label: I searched the existing issues and this has not been requested yet.
+          required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or use case
+      description: What are you trying to do, and what makes it hard today?
+    validations:
+      required: true
+
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed solution
+      description: How would you like it to work? A values example helps a lot.
+    validations:
+      required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Deployment and pod security
+        - Services
+        - Gateway config (ConfigMap)
+        - TLS and certificates
+        - Support server and token
+        - Scaling (HPA, PodDisruptionBudget)
+        - NetworkPolicy
+        - Metrics (ServiceMonitor)
+        - helm test
+        - Values schema
+        - Docs
+        - Other
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Workarounds or other approaches you have tried (post-renderers, patches, extra manifests).
+
+  - type: textarea
+    id: extra
+    attributes:
+      label: Additional context

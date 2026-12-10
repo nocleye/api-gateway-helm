@@ -10,6 +10,7 @@ helm install gw oci://registry-1.docker.io/nocleye/api-gateway-chart --version 0
 - Chart, values and how to verify it: [charts/api-gateway-chart](charts/api-gateway-chart)
 - Release notes: [releases](releases), with the GPG signatures attached to each [GitHub release](https://github.com/nocleye/api-gateway-helm/releases)
 - Gateway documentation: [nocleye.com/docs](https://nocleye.com/docs)
+- Contributing: [CONTRIBUTING.md](CONTRIBUTING.md). This repository is only for the chart: gateway issues go to [nocleye/api-gateway](https://github.com/nocleye/api-gateway/issues/new/choose)
 
 ## License
 
