@@ -1,0 +1,18 @@
+Nocleye API Gateway {{ include "gw.image" . }} is deployed as {{ include "gw.fullname" . }} in namespace {{ .Release.Namespace }}.
+
+Reach the gateway from your machine:
+  kubectl -n {{ .Release.Namespace }} port-forward svc/{{ include "gw.fullname" . }} 8080:{{ .Values.service.port }}
+  curl -i {{ ternary "https" "http" .Values.tls.enabled }}://localhost:8080/
+
+Check readiness through the support server:
+  kubectl -n {{ .Release.Namespace }} port-forward svc/{{ include "gw.supportName" . }} 8081:{{ .Values.support.port }}
+  curl -i http://localhost:8081/readyz
+
+Support token (needed for the live config API):
+  kubectl -n {{ .Release.Namespace }} get secret {{ include "gw.tokenSecretName" . }} -o jsonpath='{.data.{{ ternary .Values.support.token.key "token" (not (empty .Values.support.token.existingSecret)) }}}' | base64 -d
+
+Validate the deployed config:
+  helm test {{ .Release.Name }} -n {{ .Release.Namespace }} --logs
+
+Keep port {{ .Values.support.port }} internal: probes, /metrics and the testing proxy on it do not require the token.
+Config changes roll the pods; a live config swap only lives in one pod's memory until its next restart.

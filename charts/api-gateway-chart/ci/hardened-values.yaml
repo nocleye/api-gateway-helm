@@ -1,0 +1,26 @@
+replicaCount: 3
+config:
+  inline:
+    ApiVersion: v1Beta
+    ServerConfigs:
+      echo:
+        URL: "http://echo.invalid:8000"
+    ServerRoutes:
+      echo:
+        TargetServer: echo
+        MatchOptions:
+          PathPattern: /echo
+gateway:
+  trustedProxies: [10.0.0.0/8]
+  workerThreads: 2
+metrics:
+  enabled: true
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 4
+networkPolicy:
+  enabled: true
+resources:
+  requests: {cpu: 100m, memory: 64Mi}
+  limits: {cpu: "2", memory: 256Mi}

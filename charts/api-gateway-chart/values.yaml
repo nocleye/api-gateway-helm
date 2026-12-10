@@ -1,0 +1,204 @@
+image:
+  # -- Gateway image. The chart only references it, it never copies or mirrors it.
+  repository: nocleye/api-gateway
+  # -- Image tag. Defaults to the chart's appVersion.
+  tag: ""
+  # -- Image digest (sha256:...). Takes priority over the tag when set.
+  digest: ""
+  pullPolicy: IfNotPresent
+# -- Secrets used to pull the image from a private mirror.
+imagePullSecrets: []
+
+# -- Number of pods. Ignored when autoscaling is enabled.
+replicaCount: 2
+nameOverride: ""
+fullnameOverride: ""
+
+# The gateway config file. Set exactly one of content, inline or existingConfigMap.
+config:
+  # -- File name of the config inside /etc/nocleye-beta/gateway/ (GATEWAY_CONFIG_PATH).
+  fileName: gateway.yaml
+  # -- The config file as text, written as-is. Easiest with --set-file config.content=gateway.yaml.
+  content: ""
+  # -- The config as a YAML map. Large numbers (over 1000000) can be rendered in scientific notation by Helm: use content for those.
+  inline: {}
+  # -- Name of an existing ConfigMap that holds the config under the key fileName.
+  existingConfigMap: ""
+
+# -- Secret files mounted under auths/ (JWT keys, JWE keys, client secrets referenced as file:name).
+# Each entry: secretName and items (key, optional path; path defaults to key).
+auths: []
+# - secretName: gateway-jwt
+#   items:
+#     - key: hs256.key
+
+# -- Secret files mounted under certs/ (CA bundles for HTTPS upstreams, Redis TLS).
+# Same format as auths.
+certs: []
+# - secretName: upstream-ca
+#   items:
+#     - key: ca.crt
+#       path: ca.pem
+
+gateway:
+  # -- Port of the public listener inside the pod.
+  port: 8080
+  # -- Address the public listener binds to. Use "::" on IPv6-only clusters.
+  host: 0.0.0.0
+  # -- trace, debug, info, warn or error.
+  logLevel: info
+  # -- json or console.
+  logFormat: json
+  # -- Access log sinks. Empty list turns the access log off.
+  accessLogSinks:
+    - stdout
+  # -- Max time to finish in-flight requests after SIGTERM.
+  shutdownTimeout: 10s
+  # -- How long streams of a replaced config may keep running after a live config swap.
+  retiredDrain: 10m
+  # -- CIDRs of proxies whose X-Forwarded-For is trusted (for example your load balancer range).
+  trustedProxies: []
+  # -- Tokio worker threads. 0 lets the gateway use one per CPU core it sees. Set it to match a CPU limit.
+  workerThreads: 0
+
+tls:
+  # -- Serve HTTPS on the public listener.
+  enabled: false
+  # -- Secret of type kubernetes.io/tls (works with a cert-manager Certificate).
+  existingSecret: ""
+  # -- File name the certificate gets inside certs/.
+  certFile: gateway-tls.crt
+  # -- File name the private key gets inside certs/.
+  keyFile: gateway-tls.key
+
+support:
+  # -- Port of the support server (probes, metrics, live config API). Never exposed outside the cluster.
+  port: 8081
+  # -- Address the support server binds to.
+  host: 0.0.0.0
+  token:
+    # -- Existing Secret with the support token. When empty the chart generates one and keeps it across upgrades.
+    existingSecret: ""
+    # -- Key of the token inside the Secret.
+    key: token
+  service:
+    annotations: {}
+
+metrics:
+  # -- Serve Prometheus metrics on the support server at /metrics.
+  enabled: false
+  # -- Metric groups: core, all, or a list of group names.
+  groups:
+    - core
+  # -- Max number of series before new label combinations are dropped.
+  maxSeries: 20000
+  serviceMonitor:
+    # -- Create a ServiceMonitor (needs the Prometheus Operator CRDs). Requires metrics.enabled.
+    enabled: false
+    interval: 30s
+    scrapeTimeout: ""
+    # -- Extra labels, for example the release label your Prometheus selects on.
+    labels: {}
+
+service:
+  # -- ClusterIP, NodePort or LoadBalancer.
+  type: ClusterIP
+  # -- Service port that forwards to the gateway listener.
+  port: 80
+  # -- Fixed node port when type is NodePort or LoadBalancer.
+  nodePort: null
+  # -- appProtocol of the port, for example kubernetes.io/h2c when clients speak cleartext HTTP/2.
+  appProtocol: ""
+  annotations: {}
+  # -- Client CIDRs allowed through a LoadBalancer.
+  loadBalancerSourceRanges: []
+  # -- Cluster or Local. Local keeps the client IP on LoadBalancer and NodePort services.
+  externalTrafficPolicy: ""
+
+# -- Extra env vars, for example secrets the config references as env:NAME.
+extraEnv: []
+# -- Extra envFrom sources (Secrets or ConfigMaps).
+extraEnvFrom: []
+# -- Extra flags appended after "gateway".
+extraArgs: []
+extraVolumes: []
+extraVolumeMounts: []
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    memory: 256Mi
+
+# -- Must be longer than preStopSleepSeconds plus gateway.shutdownTimeout.
+terminationGracePeriodSeconds: 30
+# -- Delay before SIGTERM so load balancers stop sending new requests first.
+preStopSleepSeconds: 5
+
+probes:
+  startup:
+    periodSeconds: 2
+    failureThreshold: 30
+  readiness:
+    periodSeconds: 5
+    failureThreshold: 2
+  liveness:
+    periodSeconds: 10
+    failureThreshold: 3
+
+podDisruptionBudget:
+  enabled: true
+  maxUnavailable: 1
+
+autoscaling:
+  enabled: false
+  minReplicas: 2
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 70
+  # -- Set to a number to also scale on memory.
+  targetMemoryUtilizationPercentage: null
+
+networkPolicy:
+  # -- Restrict ingress to the pods. Port 8081 is then only reachable from this namespace and supportFrom.
+  enabled: false
+  # -- Peers allowed to reach the public listener. Empty allows everyone.
+  gatewayFrom: []
+  # -- Extra peers allowed to reach the support port, for example your Prometheus namespace.
+  supportFrom: []
+  # - namespaceSelector:
+  #     matchLabels:
+  #       kubernetes.io/metadata.name: monitoring
+
+serviceAccount:
+  create: true
+  name: ""
+  annotations: {}
+
+podAnnotations: {}
+podLabels: {}
+# -- Pod security context. The defaults run the gateway as its image user (65532).
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 65532
+  runAsGroup: 65532
+  fsGroup: 65532
+  seccompProfile:
+    type: RuntimeDefault
+# -- Container security context.
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop:
+      - ALL
+nodeSelector: {}
+tolerations: []
+# -- When empty, pods prefer to run on different nodes.
+affinity: {}
+topologySpreadConstraints: []
+priorityClassName: ""
+
+tests:
+  # -- Image of the helm test pod that calls /readyz.
+  image: busybox:1.37.0

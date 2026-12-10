@@ -1,0 +1,11 @@
+config:
+  content: |
+    ApiVersion: v1Beta
+    ServerConfigs:
+      echo:
+        URL: "http://echo.invalid:8000"
+    ServerRoutes:
+      echo:
+        TargetServer: echo
+        MatchOptions:
+          PathPattern: /echo
