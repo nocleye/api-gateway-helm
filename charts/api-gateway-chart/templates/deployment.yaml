@@ -58,14 +58,14 @@ spec:
           env:
             - name: GATEWAY_HOST
               value: {{ .Values.gateway.host | quote }}
-            - name: GATEWAY_PORT
-              value: {{ .Values.gateway.port | quote }}
+            - name: GATEWAY_PORTS
+              value: {{ include "gw.ports" . | quote }}
             - name: GATEWAY_LOG_LEVEL
               value: {{ .Values.gateway.logLevel | quote }}
             - name: GATEWAY_LOG_FORMAT
               value: {{ .Values.gateway.logFormat | quote }}
             - name: GATEWAY_ACCESS_LOG_SINKS
-              value: {{ join "," .Values.gateway.accessLogSinks | quote }}
+              value: {{ join "," .Values.gateway.accessLogSinks | default "none" | quote }}
             - name: GATEWAY_SHUTDOWN_TIMEOUT
               value: {{ .Values.gateway.shutdownTimeout | quote }}
             - name: GATEWAY_RETIRED_DRAIN
@@ -112,6 +112,11 @@ spec:
             - name: {{ ternary "https" "http" .Values.tls.enabled }}
               containerPort: {{ .Values.gateway.port }}
               protocol: TCP
+            {{- if (.Values.httpsRedirect).enabled }}
+            - name: http-redirect
+              containerPort: {{ .Values.httpsRedirect.port }}
+              protocol: TCP
+            {{- end }}
             - name: support
               containerPort: {{ .Values.support.port }}
               protocol: TCP
@@ -149,7 +154,7 @@ spec:
           {{- end }}
           volumeMounts:
             - name: gateway-files
-              mountPath: /etc/nocleye-beta/gateway
+              mountPath: /etc/nocleye/gateway
               readOnly: true
             {{- with .Values.extraVolumeMounts }}
             {{- toYaml . | nindent 12 }}

@@ -30,6 +30,15 @@ spec:
       {{- if and (ne .Values.service.type "ClusterIP") .Values.service.nodePort }}
       nodePort: {{ .Values.service.nodePort }}
       {{- end }}
+    {{- if (.Values.httpsRedirect).enabled }}
+    - name: http-redirect
+      port: {{ .Values.httpsRedirect.servicePort }}
+      targetPort: http-redirect
+      protocol: TCP
+      {{- if and (ne .Values.service.type "ClusterIP") .Values.httpsRedirect.nodePort }}
+      nodePort: {{ .Values.httpsRedirect.nodePort }}
+      {{- end }}
+    {{- end }}
 ---
 # Support server (probes, metrics, live config API). Always internal, never merged with the public Service.
 apiVersion: v1

@@ -37,7 +37,7 @@ spec:
       {{- end }}
       volumeMounts:
         - name: gateway-files
-          mountPath: /etc/nocleye-beta/gateway
+          mountPath: /etc/nocleye/gateway
           readOnly: true
   volumes:
     {{- include "gw.filesVolume" . | nindent 4 }}

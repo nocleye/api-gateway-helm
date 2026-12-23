@@ -10,13 +10,13 @@ image:
 imagePullSecrets: []
 
 # -- Number of pods. Ignored when autoscaling is enabled.
-replicaCount: 2
+replicaCount: 1
 nameOverride: ""
 fullnameOverride: ""
 
 # The gateway config file. Set exactly one of content, inline or existingConfigMap.
 config:
-  # -- File name of the config inside /etc/nocleye-beta/gateway/ (GATEWAY_CONFIG_PATH).
+  # -- File name of the config inside /etc/nocleye/gateway/ (GATEWAY_CONFIG_PATH).
   fileName: gateway.yaml
   # -- The config file as text, written as-is. Easiest with --set-file config.content=gateway.yaml.
   content: ""
@@ -56,7 +56,7 @@ gateway:
   shutdownTimeout: 10s
   # -- How long streams of a replaced config may keep running after a live config swap.
   retiredDrain: 10m
-  # -- CIDRs of proxies whose X-Forwarded-For is trusted (for example your load balancer range).
+  # -- CIDRs of proxies whose X-Forwarded-For and X-Forwarded-Proto are trusted (for example your load balancer range).
   trustedProxies: []
   # -- Tokio worker threads. 0 lets the gateway use one per CPU core it sees. Set it to match a CPU limit.
   workerThreads: 0
@@ -70,6 +70,16 @@ tls:
   certFile: gateway-tls.crt
   # -- File name the private key gets inside certs/.
   keyFile: gateway-tls.key
+
+httpsRedirect:
+  # -- Open a second port that redirects every request to https:// on port 443. Set service.port to 443 with it.
+  enabled: false
+  # -- Port of the redirect listener inside the pod.
+  port: 8000
+  # -- Service port that forwards to the redirect listener.
+  servicePort: 80
+  # -- Fixed node port when service.type is NodePort or LoadBalancer.
+  nodePort: null
 
 support:
   # -- Port of the support server (probes, metrics, live config API). Never exposed outside the cluster.

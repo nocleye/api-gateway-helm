@@ -1,6 +1,6 @@
 config:
   content: |
-    ApiVersion: v1Beta
+    ApiVersion: v1
     ServerConfigs:
       echo:
         URL: "http://echo.invalid:8000"

@@ -15,6 +15,10 @@ spec:
     - ports:
         - port: {{ .Values.gateway.port }}
           protocol: TCP
+        {{- if (.Values.httpsRedirect).enabled }}
+        - port: {{ .Values.httpsRedirect.port }}
+          protocol: TCP
+        {{- end }}
       {{- with .Values.networkPolicy.gatewayFrom }}
       from:
         {{- toYaml . | nindent 8 }}

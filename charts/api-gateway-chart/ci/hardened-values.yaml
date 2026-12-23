@@ -1,7 +1,7 @@
 replicaCount: 3
 config:
   inline:
-    ApiVersion: v1Beta
+    ApiVersion: v1
     ServerConfigs:
       echo:
         URL: "http://echo.invalid:8000"
@@ -13,6 +13,10 @@ config:
 gateway:
   trustedProxies: [10.0.0.0/8]
   workerThreads: 2
+httpsRedirect:
+  enabled: true
+service:
+  port: 443
 metrics:
   enabled: true
 autoscaling:

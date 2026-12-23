@@ -48,6 +48,12 @@ app.kubernetes.io/part-of: nocleye
 {{- end }}
 {{- end }}
 
+{{/* The gateway listener first, then the port that only redirects to HTTPS. */}}
+{{- define "gw.ports" -}}
+{{- .Values.gateway.port }}
+{{- if (.Values.httpsRedirect).enabled }},{{ .Values.httpsRedirect.port }}{{ end }}
+{{- end }}
+
 {{- define "gw.configMapName" -}}
 {{- default (include "gw.fullname" .) .Values.config.existingConfigMap }}
 {{- end }}
@@ -70,6 +76,14 @@ app.kubernetes.io/part-of: nocleye
 {{- end }}
 {{- if and .Values.metrics.serviceMonitor.enabled (not .Values.metrics.enabled) }}
 {{- fail "metrics.serviceMonitor.enabled needs metrics.enabled." }}
+{{- end }}
+{{- if (.Values.httpsRedirect).enabled }}
+{{- if eq (int .Values.httpsRedirect.servicePort) (int .Values.service.port) }}
+{{- fail "httpsRedirect.servicePort and service.port must differ: set service.port to 443." }}
+{{- end }}
+{{- if has (int .Values.httpsRedirect.port) (list (int .Values.gateway.port) (int .Values.support.port)) }}
+{{- fail "httpsRedirect.port must differ from gateway.port and support.port." }}
+{{- end }}
 {{- end }}
 {{- end }}
 

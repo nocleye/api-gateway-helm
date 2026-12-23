@@ -2,8 +2,8 @@ apiVersion: v2
 name: api-gateway-chart
 description: Nocleye API Gateway, a self-hosted API gateway that sits in front of your backend services.
 type: application
-version: 0.1.0
-appVersion: "v0.7.1-beta"
+version: 0.2.0
+appVersion: "v0.9.0-beta"
 kubeVersion: ">=1.30.0-0"
 home: https://nocleye.com
 icon: https://raw.githubusercontent.com/nocleye/api-gateway/main/assets/logo.png
@@ -22,10 +22,10 @@ annotations:
   artifacthub.io/license: MIT
   artifacthub.io/category: networking
   artifacthub.io/prerelease: "true"
-  artifacthub.io/containsSecurityUpdates: "false"
+  artifacthub.io/containsSecurityUpdates: "true"
   artifacthub.io/images: |
     - name: api-gateway
-      image: nocleye/api-gateway:v0.7.1-beta
+      image: nocleye/api-gateway:v0.9.0-beta
   artifacthub.io/links: |
     - name: Documentation
       url: https://nocleye.com/docs

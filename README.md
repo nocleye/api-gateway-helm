@@ -3,7 +3,7 @@
 Helm chart for the [Nocleye API Gateway](https://nocleye.com), a self-hosted API gateway that sits in front of your backend services.
 
 ```sh
-helm install gw oci://registry-1.docker.io/nocleye/api-gateway-chart --version 0.1.0 \
+helm install gw oci://registry-1.docker.io/nocleye/api-gateway-chart --version 0.2.0 \
   --namespace gateway --create-namespace --set-file config.content=gateway.yaml
 ```
 
